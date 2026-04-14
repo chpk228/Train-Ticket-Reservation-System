@@ -1,0 +1,35 @@
+version: 2.1
+
+# Define the jobs for the pipeline
+jobs:
+  build-and-test:
+    docker:
+      # Use the official CircleCI OpenJDK image. 
+      # Change 11.0 to 17.0 if your project uses Java 17.
+      - image: cimg/openjdk:11.0
+
+    steps:
+      - checkout # Pulls your code from GitHub
+
+      - run:
+          name: "Verify Environment"
+          command: |
+            java -version
+            mvn -version
+
+      - run:
+          name: "Compile and Package"
+          # -B runs in non-interactive mode (better for CI)
+          # -DskipTests speeds up the initial build check
+          command: mvn -B -DskipTests clean package
+
+      - run:
+          name: "Run Unit Tests"
+          # This specifically runs your JUnit/TestNG tests
+          command: mvn test
+
+# Define the workflow to run the job
+workflows:
+  maven_workflow:
+    jobs:
+      - build-and-test
