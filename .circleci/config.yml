@@ -1,34 +1,36 @@
 version: 2.1
 
-# Define the jobs for the pipeline
 jobs:
   build-and-test:
     docker:
-      # Use the official CircleCI OpenJDK image. 
-      # Change 11.0 to 17.0 if your project uses Java 17.
+      # Use Java 11 (Change to 17.0 if your pom.xml requires it)
       - image: cimg/openjdk:11.0
 
     steps:
       - checkout # Pulls your code from GitHub
 
       - run:
-          name: "Verify Environment"
+          name: "Verify Tools"
           command: |
             java -version
             mvn -version
 
       - run:
-          name: "Compile and Package"
-          # -B runs in non-interactive mode (better for CI)
-          # -DskipTests speeds up the initial build check
+          name: "Build and Package"
+          # -B: Batch mode for cleaner logs
+          # -DskipTests: Compiles the code first without running tests
           command: mvn -B -DskipTests clean package
 
       - run:
           name: "Run Unit Tests"
-          # This specifically runs your JUnit/TestNG tests
+          # Executes your JUnit/TestNG tests
           command: mvn test
 
-# Define the workflow to run the job
+      - store_artifacts:
+          # This saves the 'target' folder where Maven puts the .jar file
+          path: target/
+          destination: build-outputs
+
 workflows:
   maven_workflow:
     jobs:
